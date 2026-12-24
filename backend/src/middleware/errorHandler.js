@@ -2,7 +2,7 @@ const logger = require("../config/logger");
 
 // Handles requests to routes that don't exist
 function notFoundHandler(req, res, next) {
-  const error = new Error(`Route not found: ${req.method} ${req.originalUrl}`);
+  const error = new Error("Route not found");
 
   error.statusCode = 404;
 
@@ -24,10 +24,12 @@ function errorHandler(err, req, res, next) {
       ? requestedStatus
       : 500;
 
+  const isMalformedJson = err.type === "entity.parse.failed";
+
   const logDetails = {
-    err,
+    errorName: typeof err.name === "string" ? err.name : "Error",
+    errorType: typeof err.type === "string" ? err.type : "application_error",
     method: req.method,
-    url: req.originalUrl,
     statusCode,
   };
 
@@ -37,10 +39,16 @@ function errorHandler(err, req, res, next) {
     logger.warn(logDetails, "Client request rejected");
   }
 
+  const message =
+    statusCode >= 500
+      ? "Internal Server Error"
+      : isMalformedJson
+        ? "Invalid JSON request body"
+        : err.message || "Request could not be processed";
+
   res.status(statusCode).json({
     success: false,
-    message:
-      statusCode < 500 && err.message ? err.message : "Internal Server Error",
+    message,
   });
 }
 

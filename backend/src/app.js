@@ -10,7 +10,27 @@ const { notFoundHandler, errorHandler } = require("./middleware/errorHandler");
 const app = express();
 
 // Register middleware
-app.use(pinoHttp({ logger }));
+app.use(
+  pinoHttp({
+    logger,
+    wrapSerializers: false,
+
+    serializers: {
+      req(req) {
+        return {
+          id: req.id,
+          method: req.method,
+        };
+      },
+
+      res(res) {
+        return {
+          statusCode: res.statusCode,
+        };
+      },
+    },
+  }),
+);
 app.use(cors());
 app.use(express.json());
 
