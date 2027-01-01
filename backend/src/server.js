@@ -1,5 +1,7 @@
 require("dotenv").config();
 
+const mongoose = require("mongoose");
+
 const app = require("./app");
 const logger = require("./config/logger");
 const connectDB = require("./config/db");
@@ -36,6 +38,16 @@ async function startServer() {
     );
 
     process.exitCode = 1;
+
+    mongoose.disconnect().catch((disconnectError) => {
+      logger.error(
+        {
+          errorName: disconnectError.name,
+          errorCode: disconnectError.code || "UNKNOWN",
+        },
+        "Failed to disconnect MongoDB after server error",
+      );
+    });
   });
 }
 
